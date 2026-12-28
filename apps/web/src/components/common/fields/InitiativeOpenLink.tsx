@@ -12,7 +12,7 @@ export default function InitiativeOpenLink({ href }: { href: string }) {
       <TooltipTrigger asChild>
         <Button asChild variant="ghost" size="icon-xs" className="text-muted-foreground">
           <Link href={href} aria-label={t('initiative')}>
-            <ArrowUpRight />
+            <ArrowUpRight className="rtl:-scale-x-100" />
           </Link>
         </Button>
       </TooltipTrigger>

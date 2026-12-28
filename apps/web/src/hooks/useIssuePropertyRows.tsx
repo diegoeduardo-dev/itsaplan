@@ -226,7 +226,9 @@ export function useIssuePropertyRows({
                   <ReadOnlyPill>
                     <Pill active={!!issue.initiative}>
                       <Navigation2 />
-                      <span className="truncate">{issue.initiative?.title ?? t('initiative')}</span>
+                      <span className="truncate" dir="auto">
+                        {issue.initiative?.title ?? t('initiative')}
+                      </span>
                     </Pill>
                   </ReadOnlyPill>
                 ) : (
