@@ -20,9 +20,7 @@ import TypeSelect from '@/components/common/fields/TypeSelect';
 import { type Embeddable } from '@/components/common/editor/attachmentEmbed';
 import { parseDate } from '@/utils/dates';
 import { fieldSaveKey, hasFieldValue } from '@/utils/fieldValues';
-import { initiativeLink } from '@/utils/paths';
 import { assignableMembers } from '@/utils/project';
-import { usePermissions } from '@/hooks/usePermissions';
 import DelegateSelect from '@/components/common/fields/DelegateSelect';
 import InitiativeSelect from '@/components/common/fields/InitiativeSelect';
 import InitiativeOpenLink from '@/components/common/fields/InitiativeOpenLink';
@@ -106,7 +104,6 @@ export function useIssuePropertyRows({
 }: IssuePropertyRowsInput): IssuePropertyGroup[] {
   const t = useTranslations('issue.fields');
   const tPriority = useTranslations('common.priority');
-  const { can } = usePermissions(project);
   const hasMembers =
     assignableMembers(project.assignees).length > 0 || issue.assigneeUserId != null;
   const hasAgents = project.assignees.some((a) => a.kind === 'agent');
@@ -239,14 +236,10 @@ export function useIssuePropertyRows({
                     defaultOpen={openKey === 'initiative'}
                   />
                 )}
-                {issue.initiative && can('initiatives', 'read') && (
-                  <InitiativeOpenLink
-                    href={initiativeLink(
-                      project.project.workspaceSlug,
-                      issue.initiative.id,
-                      project.project.ref,
-                    )}
-                  />
+                {/* Not on the public shared page: the link may ask the API, and its 401
+                    would sign the visitor out. */}
+                {issue.initiative && watchers != null && (
+                  <InitiativeOpenLink project={project} initiativeId={issue.initiative.id} />
                 )}
               </div>
             ),
