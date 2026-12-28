@@ -20,9 +20,12 @@ import TypeSelect from '@/components/common/fields/TypeSelect';
 import { type Embeddable } from '@/components/common/editor/attachmentEmbed';
 import { parseDate } from '@/utils/dates';
 import { fieldSaveKey, hasFieldValue } from '@/utils/fieldValues';
+import { initiativeLink } from '@/utils/paths';
 import { assignableMembers } from '@/utils/project';
+import { usePermissions } from '@/hooks/usePermissions';
 import DelegateSelect from '@/components/common/fields/DelegateSelect';
 import InitiativeSelect from '@/components/common/fields/InitiativeSelect';
+import InitiativeOpenLink from '@/components/common/fields/InitiativeOpenLink';
 import CycleSelect from '@/components/common/fields/CycleSelect';
 import CycleHistoryBadge from '@/components/common/fields/CycleHistoryBadge';
 import EstimatePill from '@/components/common/fields/EstimatePill';
@@ -103,6 +106,7 @@ export function useIssuePropertyRows({
 }: IssuePropertyRowsInput): IssuePropertyGroup[] {
   const t = useTranslations('issue.fields');
   const tPriority = useTranslations('common.priority');
+  const { can } = usePermissions(project);
   const hasMembers =
     assignableMembers(project.assignees).length > 0 || issue.assigneeUserId != null;
   const hasAgents = project.assignees.some((a) => a.kind === 'agent');
@@ -214,22 +218,35 @@ export function useIssuePropertyRows({
             kind: 'pill',
             filled: issue.initiative != null,
             icon: <Navigation2 />,
-            node: readOnly ? (
-              // Read-only shows the linked initiative from the issue itself, avoiding
-              // the authenticated initiatives query the editable select runs.
-              <ReadOnlyPill>
-                <Pill active={!!issue.initiative}>
-                  <Navigation2 />
-                  <span className="truncate">{issue.initiative?.title ?? t('initiative')}</span>
-                </Pill>
-              </ReadOnlyPill>
-            ) : (
-              <InitiativeSelect
-                project={project}
-                value={issue.initiative}
-                onChange={(picked) => onPatch({ initiativeId: picked?.id ?? null })}
-                defaultOpen={openKey === 'initiative'}
-              />
+            node: (
+              <div className="flex min-w-0 items-center gap-1">
+                {readOnly ? (
+                  // Read-only shows the linked initiative from the issue itself, avoiding
+                  // the authenticated initiatives query the editable select runs.
+                  <ReadOnlyPill>
+                    <Pill active={!!issue.initiative}>
+                      <Navigation2 />
+                      <span className="truncate">{issue.initiative?.title ?? t('initiative')}</span>
+                    </Pill>
+                  </ReadOnlyPill>
+                ) : (
+                  <InitiativeSelect
+                    project={project}
+                    value={issue.initiative}
+                    onChange={(picked) => onPatch({ initiativeId: picked?.id ?? null })}
+                    defaultOpen={openKey === 'initiative'}
+                  />
+                )}
+                {issue.initiative && can('initiatives', 'read') && (
+                  <InitiativeOpenLink
+                    href={initiativeLink(
+                      project.project.workspaceSlug,
+                      issue.initiative.id,
+                      project.project.ref,
+                    )}
+                  />
+                )}
+              </div>
             ),
           },
         project.project.cyclesEnabled &&
